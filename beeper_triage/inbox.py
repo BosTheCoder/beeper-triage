@@ -322,6 +322,7 @@ _BR_RE = re.compile(r"<br\s*/?>", re.IGNORECASE)
 _LI_RE = re.compile(r"<li[^>]*>", re.IGNORECASE)
 _BLOCK_END_RE = re.compile(r"</(p|ul|ol|li|div)\s*>", re.IGNORECASE)
 # Invisible chars Beeper injects (word-joiner, zero-width space/joiners, BOM).
+_MENTION_RE = re.compile(r'<a [^>]*href="https://matrix\.to/#/@[^"]*"[^>]*>@?([^<]*)</a>')
 _INVISIBLE_RE = re.compile(r"[⁠​‌‍﻿]")
 
 
@@ -334,7 +335,9 @@ def clean_text(raw: Optional[str]) -> str:
     """
     if not raw or raw == "None":
         return ""
-    text = _BR_RE.sub("\n", raw)
+    # A mention is <a href="https://matrix.to/#/@user">Name</a>: show it as @Name.
+    text = _MENTION_RE.sub(r"@\1", raw)
+    text = _BR_RE.sub("\n", text)
     text = _LI_RE.sub("\n• ", text)          # <li> -> "• "
     text = _BLOCK_END_RE.sub("\n", text)          # end of p/ul/ol/li/div -> newline
     text = _TAG_RE.sub("", text)                  # strip any remaining tags

@@ -659,3 +659,10 @@ def test_extract_todo_survives_prose_and_empty_input():
     empty = FakeORC("{}")
     assert inbox.extract_todo(empty, "m", "   ").title == ""
     assert empty.calls == []  # no transcript -> no LLM call
+
+
+def test_clean_text_shows_mentions_as_at_name():
+    from beeper_triage.inbox import clean_text
+    raw = ('<a href="https://matrix.to/#/@whatsapp_lid-1:beeper.local" rel="noopener">Jane</a> '
+           'and <a href="https://matrix.to/#/@x:b">@Gid</a>, see <a href="https://e.com">this</a>')
+    assert clean_text(raw) == "@Jane and @Gid, see this"
